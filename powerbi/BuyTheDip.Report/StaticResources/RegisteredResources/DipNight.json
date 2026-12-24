@@ -1,0 +1,31 @@
+{
+  "name": "DipNight",
+  "dataColors": [
+    "#5B9DFF",
+    "#FFB454",
+    "#C08CFF",
+    "#43D3A4",
+    "#FF5D6C",
+    "#6E8BC9"
+  ],
+  "background": "#131A2E",
+  "foreground": "#EEF2FB",
+  "tableAccent": "#5B9DFF",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#9AA7C4"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#EEF2FB"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 24,
+      "color": "#EEF2FB"
+    }
+  }
+}

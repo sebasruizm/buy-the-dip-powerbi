@@ -2,21 +2,26 @@
 table Results
 	lineageTag: 37a7665b-302f-56d0-8b12-f829af3501e0
 
-	/// Value at the latest month-end in the period. Uses the last date because balances must not be added up over time.
+	/// Value at the latest month-end in the period. Blank unless one strategy is in view, because balances must not be added up across strategies or over time.
 	measure 'Portfolio Value' =
-			CALCULATE(
-				SUM(Results[Value Amount]),
-				LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS(Results)))
+			IF(
+				HASONEVALUE(Strategy[Strategy]),
+				CALCULATE(
+					SUM(Results[Value Amount]),
+					LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS(Results)))
+				)
 			)
 		formatString: "$"#,##0
 		displayFolder: Strategy results
 		lineageTag: f9a67757-9cb8-5db9-8dcf-2b4c470fbdc2
 
-	/// Money put in so far.
+	/// Money put in so far. The same for every strategy, so it is counted once.
 	measure 'Money Deposited' =
 			CALCULATE(
 				SUM(Results[Deposited Amount]),
-				LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS(Results)))
+				LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS(Results))),
+				REMOVEFILTERS(Strategy),
+				Strategy[Strategy] = "Monthly"
 			)
 		formatString: "$"#,##0
 		displayFolder: Strategy results
@@ -39,19 +44,19 @@ table Results
 		lineageTag: ff7ea2ee-cee1-55d4-ace4-760b78a27193
 
 	/// Value from investing every month.
-	measure 'Monthly Value' = CALCULATE([Portfolio Value], Strategy[Strategy] = "Monthly")
+	measure 'Monthly Value' = CALCULATE([Portfolio Value], REMOVEFILTERS(Strategy), Strategy[Strategy] = "Monthly")
 		formatString: "$"#,##0
 		displayFolder: Strategy results
 		lineageTag: 2386564d-3512-56c8-bf50-54d223c60780
 
 	/// Value from waiting for 10% dips.
-	measure '10% Dip Value' = CALCULATE([Portfolio Value], Strategy[Strategy] = "Buy 10% dips")
+	measure '10% Dip Value' = CALCULATE([Portfolio Value], REMOVEFILTERS(Strategy), Strategy[Strategy] = "Buy 10% dips")
 		formatString: "$"#,##0
 		displayFolder: Strategy results
 		lineageTag: ec407baf-404d-58f6-9319-10acae58e9c5
 
 	/// Value from waiting for 20% dips.
-	measure '20% Dip Value' = CALCULATE([Portfolio Value], Strategy[Strategy] = "Buy 20% dips")
+	measure '20% Dip Value' = CALCULATE([Portfolio Value], REMOVEFILTERS(Strategy), Strategy[Strategy] = "Buy 20% dips")
 		formatString: "$"#,##0
 		displayFolder: Strategy results
 		lineageTag: e0b37176-3fe4-526a-93b7-0ac9bde98527
@@ -82,6 +87,208 @@ table Results
 		formatString: 0
 		displayFolder: Strategy results
 		lineageTag: 700e57ba-63ee-5bab-bdc2-ca9832c78280
+
+	/// How far the selected strategy is ahead of or behind investing monthly.
+	measure 'Gap vs Monthly' = DIVIDE([Portfolio Value] - [Monthly Value], [Monthly Value])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Strategy results
+		lineageTag: bfcf74f9-82e9-5608-876c-a8e5d481fb67
+
+	/// Last day of prices in the model.
+	measure 'Data Through' = CALCULATE(MAX(Results[Date]), REMOVEFILTERS())
+		formatString: mmm d, yyyy
+		displayFolder: Strategy results
+		lineageTag: 2b0602d9-1019-5dc6-8a12-322621c5b1fe
+
+	/// The headline and three racing bars. The text changes with the filters.
+	measure 'Hero HTML' =
+			VAR M = [Monthly Value]
+			VAR A = [10% Dip Value]
+			VAR B = [20% Dip Value]
+			VAR TopValue = MAX(M, MAX(A, B))
+			VAR PM = FORMAT(DIVIDE(M, TopValue) * 100, "0.0", "en-US")
+			VAR PA = FORMAT(DIVIDE(A, TopValue) * 100, "0.0", "en-US")
+			VAR PB = FORMAT(DIVIDE(B, TopValue) * 100, "0.0", "en-US")
+			VAR LM = IF(M >= 1000000, FORMAT(M / 1000000, "\$0.00", "en-US") & "M", FORMAT(M / 1000, "\$0", "en-US") & "K")
+			VAR LA = IF(A >= 1000000, FORMAT(A / 1000000, "\$0.00", "en-US") & "M", FORMAT(A / 1000, "\$0", "en-US") & "K")
+			VAR LB = IF(B >= 1000000, FORMAT(B / 1000000, "\$0.00", "en-US") & "M", FORMAT(B / 1000, "\$0", "en-US") & "K")
+			VAR MonthlyWon = M >= MAX(A, B)
+			VAR LeadText = FORMAT(ABS(M - MAX(A, B)), "\$#,##0", "en-US")
+			VAR StockCount = COUNTROWS(VALUES(Company[Ticker]))
+			VAR ThroughText = FORMAT([Data Through], "mmmm yyyy", "en-US")
+			VAR HeadText = SWITCH(TRUE(), MonthlyWon, "Waiting for the dip lost.", A >= B, "Waiting for 10% dips won.", "Waiting for 20% dips won.")
+			VAR DetailText =
+				IF(
+					MonthlyWon,
+					"Investing every month finished " & LeadText & " ahead of the best dip strategy. Waiting for 10% dips came out ahead in only " & [Stocks Where 10% Dips Won] & " of " & StockCount & " stocks.",
+					"It finished " & LeadText & " ahead of investing every month."
+				)
+			RETURN
+				"<style>.w{font-family:Segoe UI,Inter,sans-serif;color:#EEF2FB;box-sizing:border-box;width:100%;height:100vh;overflow:hidden} .w *{box-sizing:border-box}@keyframes g{from{transform:scaleX(0)}}@keyframes u{from{opacity:0;transform:translateY(10px)}}@keyframes d{from{stroke-dashoffset:1}} .t{height:14px;border-radius:7px;background:#1C2540;overflow:hidden}.b{height:14px;border-radius:7px;transform-origin:left;animation:g 1.1s cubic-bezier(.2,.8,.2,1) both} .r{display:grid;grid-template-columns:128px 1fr 74px;gap:14px;align-items:center;font-size:14px;animation:u .5s both}.v{font-weight:600;font-size:17px;text-align:right}</style><div class='w' style='display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:20px 30px;border-radius:14px;border:1px solid #26314F;background:radial-gradient(900px 300px at 0% 0%,#1D3566 0%,#131A2E 62%)'><div><div style='color:#9AA7C4;font-size:14px;animation:u .5s both'>$500 a month in each of " &
+				StockCount &
+				" stocks, January 2017 to " &
+				ThroughText &
+				"</div><div style='font-size:42px;line-height:1.12;font-weight:700;margin:8px 0 10px;animation:u .6s .08s both'>" &
+				HeadText &
+				"</div><div style='font-size:17px;line-height:1.45;color:#C9D3EA;animation:u .6s .16s both'>" &
+				DetailText &
+				"</div></div><div style='display:grid;gap:20px'><div class='r' style='animation-delay:0.00s'><span>Every month</span><div class='t'><div class='b' style='width:" &
+				PM &
+				"%;background:#5B9DFF;animation-delay:0.20s'></div></div><span class='v' style='color:#5B9DFF'>" &
+				LM &
+				"</span></div><div class='r' style='animation-delay:0.12s'><span>Wait for 10% dips</span><div class='t'><div class='b' style='width:" &
+				PA &
+				"%;background:#FFB454;animation-delay:0.35s'></div></div><span class='v' style='color:#FFB454'>" &
+				LA &
+				"</span></div><div class='r' style='animation-delay:0.24s'><span>Wait for 20% dips</span><div class='t'><div class='b' style='width:" &
+				PB &
+				"%;background:#C08CFF;animation-delay:0.50s'></div></div><span class='v' style='color:#C08CFF'>" &
+				LB &
+				"</span></div></div></div>"
+		displayFolder: HTML and SVG
+		lineageTag: f569e4a4-50bd-517d-8c32-21da640e40b3
+
+	/// Animated price chart and summary for one stock.
+	measure 'Stock Story HTML' =
+			VAR Months =
+				FILTER(
+					ADDCOLUMNS(
+						VALUES('Date'[Month Start]),
+						"@x", DATEDIFF(DATE(2017, 1, 1), 'Date'[Month Start], MONTH),
+						"@close", [Closing Price],
+						"@drop", [Distance from High]
+					),
+					NOT ISBLANK([@close])
+				)
+			VAR Lo = MINX(Months, [@close])
+			VAR Hi = MAXX(Months, [@close])
+			VAR PathPoints = CONCATENATEX(Months, FORMAT([@x] * 7, "0") & "," & FORMAT(204 - 194 * DIVIDE([@close] - Lo, Hi - Lo), "0.0", "en-US"), " ", [@x], ASC)
+			VAR LastX = FORMAT(MAXX(Months, [@x]) * 7, "0")
+			VAR Bands = CONCATENATEX(FILTER(Months, [@drop] <= -0.1), "<rect x='" & FORMAT([@x] * 7 - 3.5, "0.0", "en-US") & "' y='0' width='7.2' height='212' fill='#FF5D6C' opacity='.17'/>", "")
+			VAR YearLabels = CONCATENATEX(FILTER(Months, MONTH('Date'[Month Start]) = 1), "<text x='" & FORMAT([@x] * 7, "0") & "' y='229' fill='#9AA7C4' font-size='13'>" & YEAR('Date'[Month Start]) & "</text>", "")
+			VAR StockName = SELECTEDVALUE(Company[Company])
+			VAR Dips = [Dip Count] + 0
+			VAR OpenDipHigh = CALCULATE(MIN(Dips[High Date]), ISBLANK(Dips[Recovered Date]))
+			VAR StoryText =
+				"Fell 10% or more " & Dips & IF(Dips = 1, " time", " times") & " since 2017. The worst drop was " & FORMAT(ABS([Deepest Drop]), "0%", "en-US") & "." &
+				IF(NOT ISBLANK([Median Days to Recover]), " The dips that recovered typically took " & FORMAT([Median Days to Recover], "#,##0", "en-US") & " days.", "") &
+				IF(NOT ISBLANK(OpenDipHigh), " It is still below its " & FORMAT(OpenDipHigh, "mmmm yyyy", "en-US") & " high.", "")
+			RETURN
+				IF(
+					HASONEVALUE(Company[Ticker]),
+					"<style>.w{font-family:Segoe UI,Inter,sans-serif;color:#EEF2FB;box-sizing:border-box;width:100%;height:100vh;overflow:hidden} .w *{box-sizing:border-box}@keyframes g{from{transform:scaleX(0)}}@keyframes u{from{opacity:0;transform:translateY(10px)}}@keyframes d{from{stroke-dashoffset:1}} .t{height:14px;border-radius:7px;background:#1C2540;overflow:hidden}.b{height:14px;border-radius:7px;transform-origin:left;animation:g 1.1s cubic-bezier(.2,.8,.2,1) both} .r{display:grid;grid-template-columns:128px 1fr 74px;gap:14px;align-items:center;font-size:14px;animation:u .5s both}.v{font-weight:600;font-size:17px;text-align:right}</style><div class='w' style='display:grid;grid-template-columns:310px 1fr;gap:30px;padding:20px 26px;border-radius:14px;border:1px solid #26314F;background:radial-gradient(700px 300px at 0% 0%,#1D3566 0%,#131A2E 65%)'><div style='align-self:center'><div style='font-size:34px;font-weight:700;line-height:1.1;animation:u .5s both'>" &
+					StockName &
+					"</div><div style='font-size:16px;line-height:1.5;color:#C9D3EA;margin-top:12px;animation:u .5s .1s both'>" &
+					StoryText &
+					"</div><div style='font-size:13px;color:#9AA7C4;margin-top:16px;display:flex;align-items:center;gap:8px'><span style='width:14px;height:14px;border-radius:3px;background:#FF5D6C;opacity:.45'></span>10% or more below its high</div></div><svg viewBox='0 0 840 232' width='100%' height='100%' preserveAspectRatio='none' style='min-height:0'><defs><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5B9DFF' stop-opacity='.35'/><stop offset='1' stop-color='#5B9DFF' stop-opacity='0'/></linearGradient></defs> " &
+					Bands &
+					"<polygon points='0,212 " &
+					PathPoints &
+					" " &
+					LastX &
+					",212' fill='url(#f)'/><polyline points='" &
+					PathPoints &
+					"' fill='none' stroke='#5B9DFF' stroke-width='2.5' stroke-linejoin='round' vector-effect='non-scaling-stroke' pathLength='1' stroke-dasharray='1' style='animation:d 2.2s ease-out both'/> " &
+					YearLabels &
+					"</svg></div>",
+					"<div style='font-family:Segoe UI;color:#EEF2FB;padding:40px;font-size:20px'>Pick one company to see its story.</div>"
+				)
+		displayFolder: HTML and SVG
+		lineageTag: 1ddb2e8a-b8c1-55cb-80a3-56d93297815c
+
+	/// Which strategy won for the selected stock.
+	measure 'Stock Result HTML' =
+			VAR M = [Monthly Value]
+			VAR A = [10% Dip Value]
+			VAR B = [20% Dip Value]
+			VAR TopValue = MAX(M, MAX(A, B))
+			VAR PM = FORMAT(DIVIDE(M, TopValue) * 100, "0.0", "en-US")
+			VAR PA = FORMAT(DIVIDE(A, TopValue) * 100, "0.0", "en-US")
+			VAR PB = FORMAT(DIVIDE(B, TopValue) * 100, "0.0", "en-US")
+			VAR LM = IF(M >= 1000000, FORMAT(M / 1000000, "\$0.00", "en-US") & "M", FORMAT(M / 1000, "\$0", "en-US") & "K")
+			VAR LA = IF(A >= 1000000, FORMAT(A / 1000000, "\$0.00", "en-US") & "M", FORMAT(A / 1000, "\$0", "en-US") & "K")
+			VAR LB = IF(B >= 1000000, FORMAT(B / 1000000, "\$0.00", "en-US") & "M", FORMAT(B / 1000, "\$0", "en-US") & "K")
+			VAR MonthlyWon = M >= MAX(A, B)
+			VAR SecondValue = M + A + B - TopValue - MIN(M, MIN(A, B))
+			VAR LeadText = FORMAT(TopValue - SecondValue, "\$#,##0", "en-US")
+			VAR PutText = FORMAT([Money Deposited], "\$#,##0", "en-US")
+			VAR HeadText = SWITCH(TRUE(), MonthlyWon, "Every month won", A >= B, "Waiting for 10% dips won", "Waiting for 20% dips won")
+			RETURN
+				"<style>.w{font-family:Segoe UI,Inter,sans-serif;color:#EEF2FB;box-sizing:border-box;width:100%;height:100vh;overflow:hidden} .w *{box-sizing:border-box}@keyframes g{from{transform:scaleX(0)}}@keyframes u{from{opacity:0;transform:translateY(10px)}}@keyframes d{from{stroke-dashoffset:1}} .t{height:14px;border-radius:7px;background:#1C2540;overflow:hidden}.b{height:14px;border-radius:7px;transform-origin:left;animation:g 1.1s cubic-bezier(.2,.8,.2,1) both} .r{display:grid;grid-template-columns:128px 1fr 74px;gap:14px;align-items:center;font-size:14px;animation:u .5s both}.v{font-weight:600;font-size:17px;text-align:right}</style><div class='w' style='display:grid;align-content:center;gap:22px;padding:18px 26px;border-radius:14px;border:1px solid #26314F;background:#131A2E'><div><div style='font-size:22px;font-weight:700'>" &
+				HeadText &
+				"</div><div style='font-size:14px;color:#9AA7C4;margin-top:4px'>" &
+				PutText &
+				" deposited. Best result ahead by " &
+				LeadText &
+				".</div></div><div class='r' style='animation-delay:0.00s'><span>Every month</span><div class='t'><div class='b' style='width:" &
+				PM &
+				"%;background:#5B9DFF;animation-delay:0.20s'></div></div><span class='v' style='color:#5B9DFF'>" &
+				LM &
+				"</span></div><div class='r' style='animation-delay:0.12s'><span>Wait for 10% dips</span><div class='t'><div class='b' style='width:" &
+				PA &
+				"%;background:#FFB454;animation-delay:0.35s'></div></div><span class='v' style='color:#FFB454'>" &
+				LA &
+				"</span></div><div class='r' style='animation-delay:0.24s'><span>Wait for 20% dips</span><div class='t'><div class='b' style='width:" &
+				PB &
+				"%;background:#C08CFF;animation-delay:0.50s'></div></div><span class='v' style='color:#C08CFF'>" &
+				LB &
+				"</span></div></div>"
+		displayFolder: HTML and SVG
+		lineageTag: 40197552-f3f4-54f3-8a49-f28e60b5d94a
+
+	/// A mini price chart drawn as SVG. Red marks months 20% or more below the high.
+	measure 'Price Sparkline' =
+			VAR Months =
+				FILTER(
+					ADDCOLUMNS(
+						VALUES('Date'[Month Start]),
+						"@x", DATEDIFF(DATE(2017, 1, 1), 'Date'[Month Start], MONTH),
+						"@close", [Closing Price],
+						"@drop", [Distance from High]
+					),
+					NOT ISBLANK([@close])
+				)
+			VAR Lo = MINX(Months, [@close])
+			VAR Hi = MAXX(Months, [@close])
+			VAR PathPoints = CONCATENATEX(Months, FORMAT(2 + [@x] * 1.22, "0.0", "en-US") & "," & FORMAT(26 - 23 * DIVIDE([@close] - Lo, Hi - Lo), "0.0", "en-US"), " ", [@x], ASC)
+			VAR Marks = CONCATENATEX(FILTER(Months, [@drop] <= -0.2), "<rect x='" & FORMAT(1.4 + [@x] * 1.22, "0.0", "en-US") & "' width='1.3' height='30' fill='%23FF5D6C' opacity='.4'/>", "")
+			RETURN
+				IF(HASONEVALUE(Company[Ticker]), "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 30' width='150' height='30'>" & Marks & "<polyline points='" & PathPoints & "' fill='none' stroke='%235B9DFF' stroke-width='1.6' stroke-linejoin='round'/></svg>")
+		displayFolder: HTML and SVG
+		lineageTag: 4177ae14-4574-57bb-b9a9-f5d45b52d09d
+		dataCategory: ImageUrl
+
+	/// A bar drawn as SVG: how far waiting for 10% dips ended behind or ahead.
+	measure '10% Dips Bar' =
+			VAR Gap = [10% Dips vs Monthly]
+			VAR Size = MIN(ABS(Gap) / 0.3, 1) * 72
+			VAR W = FORMAT(MAX(Size, 1), "0.0", "en-US")
+			VAR X = FORMAT(IF(Gap < 0, 75 - Size, 75), "0.0", "en-US")
+			VAR Fill = IF(Gap < 0, "%23FFB454", "%2343D3A4")
+			VAR TX = IF(Gap < 0, "80", "70")
+			VAR Anchor = IF(Gap < 0, "start", "end")
+			VAR Label = SUBSTITUTE(FORMAT(Gap, "+0.0%;-0.0%;0.0%", "en-US"), "%", "%25")
+			RETURN
+				IF(NOT ISBLANK(Gap), "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 30' width='150' height='30'><rect x='74.5' y='4' width='1' height='22' fill='%234A5880'/><rect x='" & X & "' y='9' width='" & W & "' height='12' rx='2' fill='" & Fill & "'/><text x='" & TX & "' y='19.5' text-anchor='" & Anchor & "' font-family='Segoe UI' font-size='12' fill='%23EEF2FB'>" & Label & "</text></svg>")
+		displayFolder: HTML and SVG
+		lineageTag: e4e2f8b1-aeb4-5757-86b2-6f4753e13187
+		dataCategory: ImageUrl
+
+	/// A bar drawn as SVG: how far waiting for 20% dips ended behind or ahead.
+	measure '20% Dips Bar' =
+			VAR Gap = [20% Dips vs Monthly]
+			VAR Size = MIN(ABS(Gap) / 0.3, 1) * 72
+			VAR W = FORMAT(MAX(Size, 1), "0.0", "en-US")
+			VAR X = FORMAT(IF(Gap < 0, 75 - Size, 75), "0.0", "en-US")
+			VAR Fill = IF(Gap < 0, "%23C08CFF", "%2343D3A4")
+			VAR TX = IF(Gap < 0, "80", "70")
+			VAR Anchor = IF(Gap < 0, "start", "end")
+			VAR Label = SUBSTITUTE(FORMAT(Gap, "+0.0%;-0.0%;0.0%", "en-US"), "%", "%25")
+			RETURN
+				IF(NOT ISBLANK(Gap), "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 30' width='150' height='30'><rect x='74.5' y='4' width='1' height='22' fill='%234A5880'/><rect x='" & X & "' y='9' width='" & W & "' height='12' rx='2' fill='" & Fill & "'/><text x='" & TX & "' y='19.5' text-anchor='" & Anchor & "' font-family='Segoe UI' font-size='12' fill='%23EEF2FB'>" & Label & "</text></svg>")
+		displayFolder: HTML and SVG
+		lineageTag: 3503c8ca-1b51-5f94-8ddf-e9362aaa347a
+		dataCategory: ImageUrl
 
 	column Date
 		dataType: dateTime

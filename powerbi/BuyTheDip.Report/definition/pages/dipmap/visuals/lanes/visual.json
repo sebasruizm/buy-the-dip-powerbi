@@ -1,0 +1,325 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "lanes",
+  "position": {
+    "x": 24,
+    "y": 190,
+    "z": 3000,
+    "width": 1232,
+    "height": 514,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Company"
+                    }
+                  },
+                  "Property": "Company"
+                }
+              },
+              "queryRef": "Company.Company",
+              "nativeQueryRef": "Company"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dips"
+                    }
+                  },
+                  "Property": "Dip Start"
+                }
+              },
+              "queryRef": "Dips.Dip Start",
+              "nativeQueryRef": "Dip Start"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dips"
+                    }
+                  },
+                  "Property": "Recovered Date"
+                }
+              },
+              "queryRef": "Dips.Recovered Date",
+              "nativeQueryRef": "Recovered Date"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dips"
+                    }
+                  },
+                  "Property": "Deepest Drop"
+                }
+              },
+              "queryRef": "Dips.Deepest Drop",
+              "nativeQueryRef": "Deepest Drop"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Results"
+                    }
+                  },
+                  "Property": "Data Through"
+                }
+              },
+              "queryRef": "Results.Data Through",
+              "nativeQueryRef": "Data Through"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega-lite/v6.json\",\"data\":{\"name\":\"dataset\"},\"width\":\"container\",\"height\":\"container\",\"transform\":[{\"calculate\":\"isValid(datum[''Recovered Date'']) ? time(datum[''Recovered Date'']) : time(datum[''Data Through''])\",\"as\":\"end\"},{\"calculate\":\"time(datum[''Dip Start''])\",\"as\":\"start\"},{\"calculate\":\"isValid(datum[''Recovered Date'']) ? timeFormat(datum[''Recovered Date''], ''%b %d, %Y'') : ''Not yet''\",\"as\":\"recovered\"}],\"encoding\":{\"y\":{\"field\":\"Company\",\"type\":\"nominal\",\"title\":null,\"sort\":{\"field\":\"Deepest Drop\",\"op\":\"min\",\"order\":\"ascending\"},\"axis\":{\"labelColor\":\"#DCE4F6\",\"labelLimit\":150,\"grid\":false}},\"x\":{\"field\":\"start\",\"type\":\"temporal\",\"title\":null,\"axis\":{\"format\":\"%Y\",\"tickCount\":\"year\",\"orient\":\"top\"}},\"x2\":{\"field\":\"end\"}},\"layer\":[{\"params\":[{\"name\":\"hover\",\"select\":{\"type\":\"point\",\"on\":\"pointerover\",\"clear\":\"pointerout\"}}],\"mark\":{\"type\":\"bar\",\"height\":{\"band\":0.62},\"cornerRadius\":3,\"minBandSize\":3},\"encoding\":{\"color\":{\"field\":\"Deepest Drop\",\"type\":\"quantitative\",\"scale\":{\"type\":\"threshold\",\"domain\":[-0.4,-0.2],\"range\":[\"#FF4A5F\",\"#FFB454\",\"#5F7BC4\"]},\"legend\":null},\"stroke\":{\"condition\":{\"param\":\"hover\",\"empty\":false,\"value\":\"#FFFFFF\"},\"value\":null},\"tooltip\":[{\"field\":\"Company\"},{\"field\":\"Dip Start\",\"type\":\"temporal\",\"format\":\"%b %d, %Y\"},{\"field\":\"recovered\",\"title\":\"Back at a new high\"},{\"field\":\"Deepest Drop\",\"format\":\".0%\"}]}}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"view\":{\"stroke\":\"transparent\"},\"background\":\"transparent\",\"font\":\"Segoe UI\",\"padding\":4,\"axis\":{\"labelColor\":\"#9AA7C4\",\"titleColor\":\"#9AA7C4\",\"gridColor\":\"#26314F\",\"domain\":false,\"ticks\":false,\"labelFontSize\":12,\"labelPadding\":8},\"text\":{\"font\":\"Segoe UI\",\"fill\":\"#EEF2FB\"}}'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "isNewDialogOpen": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#131A2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#26314F'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Every dip since 2017'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#EEF2FB'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Each bar runs from the first 10% drop until the next new high. Blue: 10% to 20% down. Amber: 20% to 40%. Red: 40% or more.'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9AA7C4'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

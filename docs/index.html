@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does buying the dip work?</title>
+<meta name="description" content="Press play and watch $500 a month grow three ways across 30 stocks.">
+<style>
+:root{--bg:#0b1020;--card:#131a2e;--line:#26314f;--ink:#eef2fb;--soft:#c9d3ea;--mute:#9aa7c4;--m:#5b9dff;--a:#ffb454;--b:#c08cff;--red:#ff5d6c;--green:#43d3a4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:36px 20px 60px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.08;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:19px;margin:0 0 4px}
+p{margin:0;color:var(--soft);max-width:68ch}
+.note{color:var(--mute);font-size:14px}
+a{color:var(--m)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.stage{margin-top:26px;background:radial-gradient(900px 340px at 0 0,#1d3566,var(--card) 65%)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,select{font:inherit;color:var(--ink);background:#1c2540;border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button.play{background:var(--m);color:#08132b;border-color:var(--m);font-weight:600;min-width:108px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.when{margin-left:auto;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--m);margin:14px 0 4px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 8px}
+.nums b{display:block;font-size:clamp(20px,3.4vw,34px);line-height:1.15;font-variant-numeric:tabular-nums}
+.nums span{font-size:14px;color:var(--mute)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--mute);font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+th{font-weight:400;color:var(--mute);text-align:left;font-size:13px;padding:6px 8px}
+td{padding:5px 8px;border-top:1px solid var(--line)}
+td button{background:none;border:0;padding:4px 0;color:var(--ink);text-align:left}
+td button:hover{color:var(--m)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--green)}
+.grid{margin-top:14px}
+@media(max-width:760px){svg text{font-size:18px}#price text{font-size:34px}.charts{grid-template-columns:1fr}.hide{display:none}.when{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Does buying the dip work?</h1>
+<p>Three people each save $500 a month from January 2017. One invests it every month. The other two hold cash until the stock falls 10% or 20% from its high. Pick a stock and press play.</p>
+
+<section class="card stage" aria-label="Animated comparison">
+  <div class="bar">
+    <label for="pick" class="note">Stock</label><select id="pick"></select>
+    <button class="play" id="play">Play</button>
+    <div class="when" id="when"></div>
+  </div>
+  <input type="range" id="time" min="0" aria-label="Month">
+  <div class="nums" id="nums"></div>
+  <p id="verdict" aria-live="polite"></p>
+  <div class="charts">
+    <div><h2>What it's worth</h2><svg id="worth" viewBox="0 0 540 260" role="img" aria-label="Value of each strategy over time"></svg></div>
+    <div><h2>Ahead of or behind investing monthly</h2><svg id="gap" viewBox="0 0 540 260" role="img" aria-label="Difference from investing every month"></svg></div>
+  </div>
+  <div id="priceBox"><h2 style="margin-top:16px">Share price</h2><span class="note">Red: 10% or more below its high</span><svg id="price" viewBox="0 0 1110 170" role="img" aria-label="Share price with dips shaded"></svg></div>
+</section>
+
+<section class="card grid">
+  <h2>All 30 stocks</h2>
+  <p class="note">Final value compared with investing every month. Green means waiting won. Choose a name to see it above.</p>
+  <table><thead><tr><th>Stock</th><th class="hide">Sector</th><th class="hide">Price</th><th class="n">10% dips</th><th class="n">20% dips</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+
+<section class="card grid">
+  <h2>How this was made</h2>
+  <p>This page is a web companion to a Power BI report. Python collects the prices, SQL finds the dips and runs the strategies, and the page is HTML, CSS, SVG and JavaScript. Sebastian Ruiz directed the project and used Claude to write the code. <a href="https://github.com/sebasruizm/buy-the-dip-powerbi">See the report and code on GitHub.</a></p>
+  <p class="note" style="margin-top:10px">Prices from Yahoo Finance, adjusted for splits and dividends. Waiting cash earns no interest, and taxes and fees are left out. These companies were chosen because they are well known today, which flatters every strategy. Not investment advice.</p>
+</section>
+</main>
+<script src="data.js"></script>
+<script>
+const D=window.DATA,N=D.months.length,C=['var(--m)','var(--a)','var(--b)'],L=['Every month','Wait for 10% dips','Wait for 20% dips'];
+const $=id=>document.getElementById(id),usd=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+Math.round(v).toLocaleString('en-US');
+const pct=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v*100).toFixed(1)+'%',month=i=>new Date(D.months[i]+'-15').toLocaleString('en-US',{month:'long',year:'numeric'});
+let cur=D.all,t=N-1,timer=0;
+const X=(i,w,l)=>l+(w-l-6)*i/(N-1);
+const path=(a,x,y,n)=>a.slice(0,n+1).map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+function ticks(lo,hi){const s=(hi-lo)/4,p=10**Math.floor(Math.log10(s)),k=[1,2,2.5,5,10].find(m=>m*p>=s)*p,o=[];for(let v=Math.ceil(lo/k)*k;v<=hi+1e-9;v+=k)o.push(Math.abs(v)<1e-9?0:v);return o}
+function years(w,l,y){let s='';D.months.forEach((m,i)=>{if(m.endsWith('-01')&&i%24===0)s+=`<text x="${X(i,w,l)}" y="${y}">${m.slice(0,4)}</text>`});return s}
+function chart(el,series,fmt,colors,lo,hi){const w=540,h=260,l=52,x=i=>X(i,w,l),y=v=>12+(h-44)*(1-(v-lo)/(hi-lo||1));
+  let s=ticks(lo,hi).map(v=>`<line x1="${l}" x2="${w-6}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0&&lo<0?'var(--m)':'var(--line)'}" stroke-width="${v===0&&lo<0?2:1}"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('')+years(w,l,h-6);
+  series.forEach((a,k)=>{s+=`<path d="${path(a,x,y,t)}" fill="none" stroke="${colors[k]}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="${x(t)}" cy="${y(a[t])}" r="4" fill="${colors[k]}"/>`});el.innerHTML=s}
+function draw(){const v=cur.values,now=v.map(a=>a[t]),gaps=[1,2].map(k=>v[k].map((q,i)=>q/v[0][i]-1)),all=gaps.flat(),order=[0,1,2].sort((a,b)=>now[b]-now[a]);
+  $('when').textContent=month(t);$('time').value=t;
+  $('nums').innerHTML=now.map((q,k)=>`<div><b style="color:${C[k]}">${usd(q)}</b><span>${L[k]}</span></div>`).join('');
+  $('verdict').textContent=(t===N-1?['Investing every month won','Waiting for 10% dips won','Waiting for 20% dips won'][order[0]]+', ':L[order[0]]+' is ahead by ')+(t===N-1?'ahead by ':'')+usd(now[order[0]]-now[order[1]])+'. '+usd((t+1)*500*cur.stocks)+' deposited'+(t===N-1?'.':' so far.');
+  const top=Math.max(...v.flat());
+  chart($('worth'),v,q=>q>=1e6?'$'+q/1e6+'M':'$'+q/1e3+'K',C,0,top);
+  chart($('gap'),gaps,q=>(q>0?'+':q<0?'\u2212':'')+Math.abs(q*100).toFixed(0)+'%',C.slice(1),Math.min(-.02,...all),Math.max(.01,...all));
+  $('priceBox').hidden=!cur.price;
+  if(cur.price){const p=cur.price,lo=Math.min(...p),hi=Math.max(...p),x=i=>X(i,1110,6),y=q=>8+130*(1-(q-lo)/(hi-lo)),b=x(1)-x(0);
+    $('price').innerHTML=cur.drop.slice(0,t+1).map((d,i)=>d<=-.1?`<rect x="${x(i)-b/2}" y="0" width="${b+.3}" height="144" fill="var(--red)" opacity=".18"/>`:'').join('')+`<path d="${path(p,x,y,t)}" fill="none" stroke="var(--m)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="${x(t)}" cy="${y(p[t])}" r="4" fill="var(--m)"/>`+years(1110,6,164)}}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='Play'}
+function play(){if(timer)return stop();if(t===N-1)t=0;$('play').textContent='Pause';timer=setInterval(()=>{if(t>=N-1)return stop();t++;draw()},70)}
+function choose(k){cur=k<0?D.all:D.stocks[k];$('pick').value=k;stop();t=N-1;draw()}
+$('time').max=N-1;$('time').oninput=e=>{stop();t=+e.target.value;draw()};$('play').onclick=play;
+$('pick').innerHTML='<option value="-1">All 30 stocks</option>'+D.stocks.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');$('pick').onchange=e=>choose(+e.target.value);
+$('rows').innerHTML=D.stocks.map((s,i)=>{const f=s.values.map(a=>a[N-1]),lo=Math.min(...s.price),hi=Math.max(...s.price),g=k=>{const q=f[k]/f[0]-1;return `<td class="n ${q>0?'up':''}">${pct(q)}</td>`};
+  return `<tr><td><button data-i="${i}">${s.name}</button></td><td class="hide note">${s.sector}</td><td class="hide" style="width:170px"><svg viewBox="0 0 150 26" aria-hidden="true">${s.drop.map((d,j)=>d<=-.2?`<rect x="${j*1.25}" width="1.35" height="26" fill="var(--red)" opacity=".35"/>`:'').join('')}<path d="${path(s.price,j=>j*1.25,q=>24-22*(q-lo)/(hi-lo),N-1)}" fill="none" stroke="var(--m)" stroke-width="1.5"/></svg></td>${g(1)}${g(2)}</tr>`}).join('');
+$('rows').onclick=e=>{const b=e.target.closest('button');if(b){choose(+b.dataset.i);document.querySelector('.stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "gap",
+  "position": {
+    "x": 24,
+    "y": 300,
+    "z": 3000,
+    "width": 630,
+    "height": 404,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "Month Start"
+                }
+              },
+              "queryRef": "Date.Month Start",
+              "nativeQueryRef": "Month Start"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Strategy"
+                    }
+                  },
+                  "Property": "Strategy"
+                }
+              },
+              "queryRef": "Strategy.Strategy",
+              "nativeQueryRef": "Strategy"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Results"
+                    }
+                  },
+                  "Property": "Gap vs Monthly"
+                }
+              },
+              "queryRef": "Results.Gap vs Monthly",
+              "nativeQueryRef": "Gap vs Monthly"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega-lite/v6.json\",\"data\":{\"name\":\"dataset\"},\"width\":\"container\",\"height\":\"container\",\"transform\":[{\"filter\":\"datum.Strategy != ''Monthly''\"}],\"encoding\":{\"x\":{\"field\":\"Month Start\",\"type\":\"temporal\",\"title\":null,\"axis\":{\"grid\":false,\"format\":\"%Y\",\"tickCount\":\"year\"}},\"y\":{\"field\":\"Gap vs Monthly\",\"type\":\"quantitative\",\"title\":null,\"axis\":{\"format\":\"+.0%\",\"tickCount\":6}},\"color\":{\"field\":\"Strategy\",\"type\":\"nominal\",\"scale\":{\"domain\":[\"Monthly\",\"Buy 10% dips\",\"Buy 20% dips\"],\"range\":[\"#5B9DFF\",\"#FFB454\",\"#C08CFF\"]},\"legend\":null}},\"layer\":[{\"mark\":{\"type\":\"area\",\"opacity\":0.13,\"line\":false},\"encoding\":{\"y\":{\"field\":\"Gap vs Monthly\",\"type\":\"quantitative\",\"stack\":null}}},{\"mark\":{\"type\":\"line\",\"strokeWidth\":2.6,\"strokeJoin\":\"round\"}},{\"mark\":{\"type\":\"rule\",\"color\":\"#5B9DFF\",\"strokeWidth\":2},\"encoding\":{\"y\":{\"datum\":0},\"x\":null,\"color\":null}},{\"transform\":[{\"joinaggregate\":[{\"op\":\"max\",\"field\":\"Month Start\",\"as\":\"last\"}]},{\"filter\":\"time(datum[''Month Start'']) == time(datum.last)\"},{\"joinaggregate\":[{\"op\":\"max\",\"field\":\"Gap vs Monthly\",\"as\":\"top\"},{\"op\":\"min\",\"field\":\"Gap vs Monthly\",\"as\":\"low\"}]},{\"calculate\":\"(datum.Strategy == ''Buy 10% dips'' ? ''10% dips '' : ''20% dips '') + format(datum[''Gap vs Monthly''], ''+.1%'')\",\"as\":\"label\"},{\"filter\":\"datum[''Gap vs Monthly''] < datum.top\"}],\"mark\":{\"type\":\"text\",\"align\":\"right\",\"dx\":-2,\"dy\":26,\"fontSize\":13,\"fontWeight\":600},\"encoding\":{\"text\":{\"field\":\"label\"}}},{\"transform\":[{\"joinaggregate\":[{\"op\":\"max\",\"field\":\"Month Start\",\"as\":\"last\"}]},{\"filter\":\"time(datum[''Month Start'']) == time(datum.last)\"},{\"joinaggregate\":[{\"op\":\"max\",\"field\":\"Gap vs Monthly\",\"as\":\"top\"},{\"op\":\"min\",\"field\":\"Gap vs Monthly\",\"as\":\"low\"}]},{\"calculate\":\"(datum.Strategy == ''Buy 10% dips'' ? ''10% dips '' : ''20% dips '') + format(datum[''Gap vs Monthly''], ''+.1%'')\",\"as\":\"label\"},{\"filter\":\"datum[''Gap vs Monthly''] == datum.top && datum.top - datum.low > 0.03\"}],\"mark\":{\"type\":\"text\",\"align\":\"right\",\"dx\":-2,\"dy\":26,\"fontSize\":13,\"fontWeight\":600},\"encoding\":{\"text\":{\"field\":\"label\"}}},{\"transform\":[{\"joinaggregate\":[{\"op\":\"max\",\"field\":\"Month Start\",\"as\":\"last\"}]},{\"filter\":\"time(datum[''Month Start'']) == time(datum.last)\"},{\"joinaggregate\":[{\"op\":\"max\",\"field\":\"Gap vs Monthly\",\"as\":\"top\"},{\"op\":\"min\",\"field\":\"Gap vs Monthly\",\"as\":\"low\"}]},{\"calculate\":\"(datum.Strategy == ''Buy 10% dips'' ? ''10% dips '' : ''20% dips '') + format(datum[''Gap vs Monthly''], ''+.1%'')\",\"as\":\"label\"},{\"filter\":\"datum[''Gap vs Monthly''] == datum.top && datum.top - datum.low <= 0.03\"}],\"mark\":{\"type\":\"text\",\"align\":\"right\",\"dx\":-2,\"dy\":-14,\"fontSize\":13,\"fontWeight\":600},\"encoding\":{\"text\":{\"field\":\"label\"}}},{\"params\":[{\"name\":\"hover\",\"select\":{\"type\":\"point\",\"on\":\"pointerover\",\"nearest\":true,\"clear\":\"pointerout\"}}],\"mark\":{\"type\":\"point\",\"filled\":true,\"size\":70},\"encoding\":{\"opacity\":{\"condition\":{\"param\":\"hover\",\"empty\":false,\"value\":1},\"value\":0},\"tooltip\":[{\"field\":\"Month Start\",\"type\":\"temporal\",\"format\":\"%B %Y\",\"title\":\"Month\"},{\"field\":\"Strategy\"},{\"field\":\"Gap vs Monthly\",\"format\":\"+.1%\"}]}}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"view\":{\"stroke\":\"transparent\"},\"background\":\"transparent\",\"font\":\"Segoe UI\",\"padding\":4,\"axis\":{\"labelColor\":\"#9AA7C4\",\"titleColor\":\"#9AA7C4\",\"gridColor\":\"#26314F\",\"domain\":false,\"ticks\":false,\"labelFontSize\":12,\"labelPadding\":8},\"text\":{\"font\":\"Segoe UI\",\"fill\":\"#EEF2FB\"}}'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "isNewDialogOpen": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#131A2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#26314F'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'How far ahead or behind each dip strategy ran'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#EEF2FB'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Portfolio value compared with investing every month, shown as the blue line'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9AA7C4'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
