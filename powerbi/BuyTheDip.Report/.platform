@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "BuyTheDip"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5120b118-62dc-5a3b-a7bd-bf84e08afa64"
+  }
+}

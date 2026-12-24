@@ -1,0 +1,30 @@
+/// The three ways of investing the same money.
+table Strategy
+	lineageTag: 57d87bb3-468c-59ea-b66d-d38c4897d5c8
+
+	column Strategy
+		dataType: string
+		isKey
+		lineageTag: aae5d07e-2aa1-538c-849b-4d75248dd2c2
+		summarizeBy: none
+		sourceColumn: Strategy
+		sortByColumn: 'Sort Order'
+
+	column 'Sort Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5fe13309-0ae0-53a8-b1f0-340d9edb389d
+		summarizeBy: none
+		sourceColumn: Sort Order
+
+	partition Strategy = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\dim_strategy.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Renamed = Table.RenameColumns(Headers, {{"strategy", "Strategy"}, {"sort_order", "Sort Order"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Strategy", type text}, {"Sort Order", Int64.Type}}, "en-US")
+				in
+					Typed

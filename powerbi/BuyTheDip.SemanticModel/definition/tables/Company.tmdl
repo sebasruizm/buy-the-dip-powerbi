@@ -1,0 +1,39 @@
+/// One row per stock, plus an S&P 500 fund as a benchmark.
+table Company
+	lineageTag: 960309f7-6772-5e7a-9ab4-d1b890e69735
+
+	column Ticker
+		dataType: string
+		isKey
+		lineageTag: f83be103-e776-5eb9-8a81-dd459901bea9
+		summarizeBy: none
+		sourceColumn: Ticker
+
+	column Company
+		dataType: string
+		lineageTag: 5fcb2969-09ec-501f-8efc-dc12c3927e59
+		summarizeBy: none
+		sourceColumn: Company
+
+	column Sector
+		dataType: string
+		lineageTag: 78abb37a-2134-5e35-bfed-57fb22390631
+		summarizeBy: none
+		sourceColumn: Sector
+
+	column Kind
+		dataType: string
+		lineageTag: e495962b-e5e8-567d-aa39-94528fb3a3a8
+		summarizeBy: none
+		sourceColumn: Kind
+
+	partition Company = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\dim_company.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Renamed = Table.RenameColumns(Headers, {{"ticker", "Ticker"}, {"company", "Company"}, {"sector", "Sector"}, {"kind", "Kind"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Ticker", type text}, {"Company", type text}, {"Sector", type text}, {"Kind", type text}}, "en-US")
+				in
+					Typed

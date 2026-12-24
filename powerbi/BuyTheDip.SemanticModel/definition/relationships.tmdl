@@ -1,0 +1,27 @@
+relationship 1c8e249d-e74c-5695-bc54-19aa1ac40f3e
+	fromColumn: Price.Date
+	toColumn: Date.Date
+
+relationship 28057220-c409-5e11-95ea-df263fc3a685
+	fromColumn: Price.Ticker
+	toColumn: Company.Ticker
+
+relationship fe829826-e87f-52ed-b25f-453e52ddcead
+	fromColumn: Dips.'Dip Start'
+	toColumn: Date.Date
+
+relationship 928d04fe-c133-509f-a5e6-876973b73d2e
+	fromColumn: Dips.Ticker
+	toColumn: Company.Ticker
+
+relationship fd2f6a85-c65f-517b-a15e-331e4b3c0670
+	fromColumn: Results.Date
+	toColumn: Date.Date
+
+relationship 89728555-bc38-502a-85e3-c610cd315531
+	fromColumn: Results.Ticker
+	toColumn: Company.Ticker
+
+relationship a84ac5f7-0caa-54d9-bca0-2d58243905d6
+	fromColumn: Results.Strategy
+	toColumn: Strategy.Strategy

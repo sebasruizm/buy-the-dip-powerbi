@@ -1,0 +1,138 @@
+/// Month-end balance for each stock and strategy.
+table Results
+	lineageTag: 37a7665b-302f-56d0-8b12-f829af3501e0
+
+	/// Value at the latest month-end in the period. Uses the last date because balances must not be added up over time.
+	measure 'Portfolio Value' =
+			CALCULATE(
+				SUM(Results[Value Amount]),
+				LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS(Results)))
+			)
+		formatString: "$"#,##0
+		displayFolder: Strategy results
+		lineageTag: f9a67757-9cb8-5db9-8dcf-2b4c470fbdc2
+
+	/// Money put in so far.
+	measure 'Money Deposited' =
+			CALCULATE(
+				SUM(Results[Deposited Amount]),
+				LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS(Results)))
+			)
+		formatString: "$"#,##0
+		displayFolder: Strategy results
+		lineageTag: fcecdd0b-b75d-5483-bec1-f0f546530663
+
+	/// Cash not yet invested.
+	measure 'Cash Waiting' =
+			CALCULATE(
+				SUM(Results[Cash Amount]),
+				LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS(Results)))
+			)
+		formatString: "$"#,##0
+		displayFolder: Strategy results
+		lineageTag: 64b515e1-de66-5252-8964-79b5f6566508
+
+	/// Profit as a share of the money deposited.
+	measure 'Gain %' = DIVIDE([Portfolio Value] - [Money Deposited], [Money Deposited])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Strategy results
+		lineageTag: ff7ea2ee-cee1-55d4-ace4-760b78a27193
+
+	/// Value from investing every month.
+	measure 'Monthly Value' = CALCULATE([Portfolio Value], Strategy[Strategy] = "Monthly")
+		formatString: "$"#,##0
+		displayFolder: Strategy results
+		lineageTag: 2386564d-3512-56c8-bf50-54d223c60780
+
+	/// Value from waiting for 10% dips.
+	measure '10% Dip Value' = CALCULATE([Portfolio Value], Strategy[Strategy] = "Buy 10% dips")
+		formatString: "$"#,##0
+		displayFolder: Strategy results
+		lineageTag: ec407baf-404d-58f6-9319-10acae58e9c5
+
+	/// Value from waiting for 20% dips.
+	measure '20% Dip Value' = CALCULATE([Portfolio Value], Strategy[Strategy] = "Buy 20% dips")
+		formatString: "$"#,##0
+		displayFolder: Strategy results
+		lineageTag: e0b37176-3fe4-526a-93b7-0ac9bde98527
+
+	/// How far ahead or behind waiting for 10% dips ended up.
+	measure '10% Dips vs Monthly' = DIVIDE([10% Dip Value] - [Monthly Value], [Monthly Value])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Strategy results
+		lineageTag: 4827c715-7f86-54f8-9f17-7214d6397804
+
+	/// How far ahead or behind waiting for 20% dips ended up.
+	measure '20% Dips vs Monthly' = DIVIDE([20% Dip Value] - [Monthly Value], [Monthly Value])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Strategy results
+		lineageTag: 32a24ae9-61bf-5c8e-bab6-ec4078a26b7b
+
+	/// Number of stocks where waiting for 10% dips ended ahead of investing monthly.
+	measure 'Stocks Where 10% Dips Won' =
+			VAR Wins =
+				COUNTROWS(
+					FILTER(
+						VALUES(Company[Ticker]),
+						[10% Dip Value] > [Monthly Value]
+					)
+				)
+			RETURN
+				COALESCE(Wins, 0)
+		formatString: 0
+		displayFolder: Strategy results
+		lineageTag: 700e57ba-63ee-5bab-bdc2-ca9832c78280
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: mmm d, yyyy
+		lineageTag: c04fbe2c-4f42-5914-b87d-2abdb12a4a7f
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Ticker
+		dataType: string
+		isHidden
+		lineageTag: 91b56252-1db6-5b24-acf8-040efa6786bd
+		summarizeBy: none
+		sourceColumn: Ticker
+
+	column Strategy
+		dataType: string
+		isHidden
+		lineageTag: 1ccba5ac-5594-5116-a4ca-7cdf4410eabc
+		summarizeBy: none
+		sourceColumn: Strategy
+
+	column 'Deposited Amount'
+		dataType: double
+		isHidden
+		lineageTag: 791ec24c-ec2e-57b7-93fe-bfe38cb49340
+		summarizeBy: none
+		sourceColumn: Deposited Amount
+
+	column 'Cash Amount'
+		dataType: double
+		isHidden
+		lineageTag: ca745fa3-b111-5c3a-afba-a5ed3279e471
+		summarizeBy: none
+		sourceColumn: Cash Amount
+
+	column 'Value Amount'
+		dataType: double
+		isHidden
+		lineageTag: 6cd25d6b-6c30-509b-90ce-036092d6b1ce
+		summarizeBy: none
+		sourceColumn: Value Amount
+
+	partition Results = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\fact_strategy.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Renamed = Table.RenameColumns(Headers, {{"date", "Date"}, {"ticker", "Ticker"}, {"strategy", "Strategy"}, {"deposited", "Deposited Amount"}, {"cash", "Cash Amount"}, {"value", "Value Amount"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Date", type date}, {"Ticker", type text}, {"Strategy", type text}, {"Deposited Amount", type number}, {"Cash Amount", type number}, {"Value Amount", type number}}, "en-US")
+				in
+					Typed

@@ -1,4 +1,4 @@
-"""Download 10 years of daily closes (adjusted for splits and dividends)."""
+"""Download daily closes since January 2017 (adjusted for splits and dividends)."""
 from pathlib import Path
 
 import pandas as pd
@@ -11,7 +11,7 @@ def main() -> None:
     tickers = pd.read_csv(ROOT / "src" / "companies.csv")["ticker"]
     frames = []
     for ticker in tickers:
-        history = yf.Ticker(ticker).history(period="10y", auto_adjust=True)
+        history = yf.Ticker(ticker).history(start="2017-01-01", auto_adjust=True)
         if history.empty:
             raise SystemExit(f"No prices returned for {ticker}")
         frames.append(pd.DataFrame({

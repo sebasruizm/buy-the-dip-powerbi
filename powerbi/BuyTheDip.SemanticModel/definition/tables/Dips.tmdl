@@ -1,0 +1,94 @@
+/// One row per fall of 10% or more, from start to recovery.
+table Dips
+	lineageTag: 160d3339-d8fa-5930-aeab-6a48922e84f4
+
+	/// Number of times a stock fell 10% or more below its high.
+	measure 'Dip Count' = COUNTROWS(Dips)
+		formatString: #,##0
+		displayFolder: Dips
+		lineageTag: a20911ec-6459-5aeb-9674-be7638109a4b
+
+	/// Largest fall from a previous high.
+	measure 'Deepest Drop' = MIN(Dips[Depth])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Dips
+		lineageTag: 442c51de-0305-5278-a88f-41f1fecfa1ef
+
+	/// Median days from the start of a dip to a new high. Only counts dips that have recovered.
+	measure 'Median Days to Recover' = MEDIAN(Dips[Days to Recover])
+		formatString: #,##0
+		displayFolder: Dips
+		lineageTag: 9c824a27-de01-5ae9-9a14-0d986acb4c20
+
+	/// Share of dips that have since reached a new high.
+	measure 'Recovered %' = DIVIDE(COUNT(Dips[Recovered Date]), [Dip Count])
+		formatString: 0%
+		displayFolder: Dips
+		lineageTag: c18adc42-da95-5272-83ab-e3125f3face6
+
+	column Ticker
+		dataType: string
+		isHidden
+		lineageTag: 7b7c5194-7bbf-5bc6-ad3e-ac09af356acd
+		summarizeBy: none
+		sourceColumn: Ticker
+
+	column 'High Date'
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: badd2966-9fbb-5bdd-af09-95680e24df89
+		summarizeBy: none
+		sourceColumn: High Date
+
+	column 'Dip Start'
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: 90493c1a-959e-5096-a5df-890e9752bd62
+		summarizeBy: none
+		sourceColumn: Dip Start
+
+	column 'Low Date'
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: 7be8cddf-fb2f-56cc-b201-54e142f8efb5
+		summarizeBy: none
+		sourceColumn: Low Date
+
+	column 'Recovered Date'
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: a572836b-81ef-56de-8a05-ebb9915b183d
+		summarizeBy: none
+		sourceColumn: Recovered Date
+
+	column Depth
+		dataType: double
+		isHidden
+		lineageTag: 5b36bb6f-3712-56f9-b4bb-8fc69596677d
+		summarizeBy: none
+		sourceColumn: Depth
+
+	column 'Dip Size'
+		dataType: string
+		lineageTag: 9f704a18-744e-5a06-81c9-ec0829f47e68
+		summarizeBy: none
+		sourceColumn: Dip Size
+
+	column 'Days to Recover'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e00b270e-91d9-572c-9ba6-3e534b1e991a
+		summarizeBy: none
+		sourceColumn: Days to Recover
+
+	partition Dips = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\fact_dip.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Renamed = Table.RenameColumns(Headers, {{"ticker", "Ticker"}, {"peak_date", "High Date"}, {"dip_start", "Dip Start"}, {"low_date", "Low Date"}, {"recovered_date", "Recovered Date"}, {"depth", "Depth"}, {"dip_size", "Dip Size"}, {"days_to_recover", "Days to Recover"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Ticker", type text}, {"High Date", type date}, {"Dip Start", type date}, {"Low Date", type date}, {"Recovered Date", type date}, {"Depth", type number}, {"Dip Size", type text}, {"Days to Recover", Int64.Type}}, "en-US")
+				in
+					Typed

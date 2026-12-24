@@ -59,3 +59,12 @@ def test_dips_are_consistent(data):
     assert (dips.dip_start <= dips.low_date).all()
     done = dips.dropna(subset=["recovered_date"])
     assert (done.recovered_date > done.low_date).all()
+
+
+def test_day_with_a_missing_price_is_skipped(data):
+    prices, _ = data
+    last = prices.date.max()
+    con = build(prices[~((prices.ticker == "UP") & (prices.date == last))],
+                pd.DataFrame({"ticker": ["UP", "FLAT", "DOWN"], "company": "x", "sector": "x"}))
+    ends = con.sql("SELECT ticker, max(date) AS d FROM fact_price GROUP BY ticker").df()
+    assert ends.d.nunique() == 1 and str(ends.d[0].date()) < last

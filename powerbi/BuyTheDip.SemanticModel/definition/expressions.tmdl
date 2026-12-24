@@ -1,0 +1,3 @@
+/// Folder that holds the CSV files written by src/build_model.py. Change it to match your computer.
+expression DataFolder = "C:\buy-the-dip-powerbi\data\model" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 46233ab7-a8ac-51e8-9e73-5108cb68240a
