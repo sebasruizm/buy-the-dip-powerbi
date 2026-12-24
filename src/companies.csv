@@ -1,0 +1,32 @@
+ticker,company,sector
+AAPL,Apple,Technology
+MSFT,Microsoft,Technology
+NVDA,NVIDIA,Technology
+INTC,Intel,Technology
+CSCO,Cisco,Technology
+GOOGL,Alphabet,Communication
+META,Meta,Communication
+NFLX,Netflix,Communication
+DIS,Disney,Communication
+T,AT&T,Communication
+AMZN,Amazon,Consumer
+TSLA,Tesla,Consumer
+NKE,Nike,Consumer
+SBUX,Starbucks,Consumer
+MCD,McDonald's,Consumer
+WMT,Walmart,Consumer
+COST,Costco,Consumer
+KO,Coca-Cola,Consumer
+JPM,JPMorgan Chase,Financials
+BAC,Bank of America,Financials
+V,Visa,Financials
+PYPL,PayPal,Financials
+JNJ,Johnson & Johnson,Health Care
+PFE,Pfizer,Health Care
+UNH,UnitedHealth,Health Care
+BA,Boeing,Industrials
+CAT,Caterpillar,Industrials
+GE,GE Aerospace,Industrials
+XOM,Exxon Mobil,Energy
+CVX,Chevron,Energy
+SPY,S&P 500 (SPY),Benchmark
