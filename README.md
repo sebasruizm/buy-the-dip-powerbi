@@ -62,7 +62,7 @@ Then open `powerbi/BuyTheDip.pbip`, set the `DataFolder` parameter to your `data
 
 ## How AI was used
 
-I chose the question, the tools and the direction for the design, and reviewed the results. Claude wrote the code, SQL, DAX and documentation, and tested the report in Power BI Desktop.
+I set the goal, chose the topic and the custom visuals, and directed the work. Claude wrote the code, SQL, DAX and documentation, and tested the report in Power BI Desktop.
 
 ## Limits
 
